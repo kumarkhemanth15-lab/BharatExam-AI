@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatExam AI — Indian Government Exams &amp; Application Dates</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IN</div>
+        <div>
+          <span class="brand-name">BharatExam AI</span>
+          <span class="brand-sub">India Govt Exams &amp; Application Calendar</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="ollama-pill" id="ollamaStatusPill" title="Local Ollama AI connection status">
+          <span class="status-dot" id="ollamaDot"></span>
+          <span id="ollamaStatusText">Checking Ollama...</span>
+          <select id="modelSelect" class="model-select" aria-label="Select Ollama model" hidden></select>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="openAdvisorBtn">
+          Ask Ollama AI
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge" id="todayBadge">Loading calendar...</div>
+        <h1>All Indian Government Exams &amp; Application Dates</h1>
+        <p class="hero-subtitle">
+          Search across UPSC, SSC, Banking, Railways, Defence, Teaching, Engineering/PSU, and State PSC notifications.
+          Filter instantly by keyword or use local <strong>Ollama AI</strong> for smart recommendations and study
+          guidance.
+        </p>
+
+        <form class="search-shell" id="searchForm" role="search">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput"
+              placeholder="Search exams, e.g. 'UPSC CSE', '12th pass defence', 'December application dates', 'RRB'..."
+              autocomplete="off" aria-label="Search government exams in India" />
+            <button type="button" class="clear-btn" id="clearSearchBtn" aria-label="Clear search"
+              hidden>&times;</button>
+          </div>
+          <button type="button" class="btn btn-accent" id="aiSearchBtn"
+            title="Run natural-language search using Ollama AI">
+            AI Search (Ollama)
+          </button>
+        </form>
+
+        <div class="quick-chips" aria-label="Quick search filters">
+          <span class="chips-label">Quick filters:</span>
+          <button type="button" class="chip" data-chip-status="open">Open Now</button>
+          <button type="button" class="chip" data-chip-qual="12th Pass">12th Pass</button>
+          <button type="button" class="chip" data-chip-qual="10th Pass">10th Pass</button>
+          <button type="button" class="chip" data-chip-qual="Graduate">Graduate</button>
+          <button type="button" class="chip" data-chip-query="UPSC">UPSC</button>
+          <button type="button" class="chip" data-chip-query="SSC">SSC</button>
+          <button type="button" class="chip" data-chip-query="IBPS SBI RBI">Banking</button>
+          <button type="button" class="chip" data-chip-query="RRB">Railways</button>
+          <button type="button" class="chip" data-chip-query="Defence NDA CDS AFCAT">Defence</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="statTotal">--</div>
+            <div class="stat-label">Tracked Exams</div>
+          </div>
+          <div class="stat-card stat-open">
+            <div class="stat-value" id="statOpen">--</div>
+            <div class="stat-label">Applications Open Now</div>
+          </div>
+          <div class="stat-card stat-soon">
+            <div class="stat-value" id="statUpcoming">--</div>
+            <div class="stat-label">Upcoming Cycles</div>
+          </div>
+          <div class="stat-card stat-ai">
+            <div class="stat-value" id="statModel">Offline</div>
+            <div class="stat-label">Local Ollama Model</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container workspace-section">
+      <!-- AI Search Insight Banner -->
+      <div class="ai-insight-banner" id="aiInsightBanner" hidden>
+        <div class="ai-insight-header">
+          <div>
+            <span class="ai-tag">Ollama AI Smart Search</span>
+            <strong id="aiInsightModel"></strong>
+          </div>
+          <div class="ai-insight-actions">
+            <button type="button" class="btn btn-outline btn-xs" id="aiFilterMatchBtn" hidden>Show Only AI
+              Matches</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="closeAiBannerBtn">&times; Dismiss</button>
+          </div>
+        </div>
+        <div class="ai-insight-body" id="aiInsightBody"></div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Exam categories"></div>
+
+      <!-- Filter & View Bar -->
+      <div class="controls-bar">
+        <div class="controls-left">
+          <select id="statusFilter" aria-label="Filter by application status">
+            <option value="all">All Application Statuses</option>
+            <option value="open">Open Now</option>
+            <option value="upcoming_soon">Opening Soon (≤ 45 days)</option>
+            <option value="upcoming">Upcoming Cycle</option>
+            <option value="exam_phase">Exam Phase (App Closed)</option>
+            <option value="next_cycle">Next Cycle Expected</option>
+          </select>
+
+          <select id="qualFilter" aria-label="Filter by minimum qualification">
+            <option value="all">All Qualifications</option>
+            <option value="10th Pass">10th Pass</option>
+            <option value="12th Pass">12th Pass</option>
+            <option value="Graduate">Graduate</option>
+            <option value="Postgraduate / Engg">Postgraduate / Engg</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort exams">
+            <option value="status">Sort: Open &amp; Upcoming First</option>
+            <option value="deadline">Sort: Nearest Application End Date</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+
+        <div class="controls-right">
+          <span class="results-count" id="resultsCount">0 exams</span>
+          <div class="view-toggle" role="group" aria-label="Display mode">
+            <button type="button" class="view-btn active" id="cardsViewBtn">Cards</button>
+            <button type="button" class="view-btn" id="tableViewBtn">Dates Table</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Cards Grid -->
+      <div class="exam-grid" id="examGrid"></div>
+
+      <!-- Dates Table View -->
+      <div class="table-wrap" id="examTableWrap" hidden>
+        <table class="exam-table">
+          <thead>
+            <tr>
+              <th>Exam Name</th>
+              <th>Category</th>
+              <th>Qualification</th>
+              <th>Application Window</th>
+              <th>Exam Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="examTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <h3>No matching exams found in the catalog</h3>
+        <p>Try clearing filters or ask <strong>Ollama AI</strong> to look up this Indian government exam for you.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset All Filters</button>
+          <button type="button" class="btn btn-primary" id="askOllamaEmptyBtn">Ask Ollama About This Search</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Note:</strong> Official 2026–2027 dates are shown where released (UPSC, SSC, IBPS, GATE, NTA); other
+        entries display typical annual/biannual windows.
+        Always verify final deadlines on the official commission portal before applying.
+      </p>
+      <p>Powered locally by <strong>Ollama</strong>.</p>
+    </div>
+  </footer>
+
+  <!-- Exam Detail Modal -->
+  <div class="modal-backdrop" id="examModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-category" id="modalCategory"></span>
+          <h2 id="modalTitle"></h2>
+          <p class="modal-body-org" id="modalOrg"></p>
+        </div>
+        <button type="button" class="icon-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-dates-strip" id="modalDatesStrip"></div>
+
+        <p class="modal-highlights" id="modalHighlights"></p>
+
+        <div class="detail-grid" id="modalDetailsGrid"></div>
+
+        <div class="modal-stages">
+          <h4>Selection Stages</h4>
+          <div class="stages-list" id="modalStages"></div>
+        </div>
+
+        <div class="modal-ai-box">
+          <div class="modal-ai-head">
+            <div>
+              <strong>Ollama AI Exam Mentor</strong>
+              <span class="muted-small">Get instant guidance for this exam using your local Ollama model</span>
+            </div>
+            <div class="modal-ai-buttons">
+              <button type="button" class="btn btn-outline btn-xs"
+                data-exam-prompt="Give me a crisp eligibility checklist and key dates reminder for this exam.">Eligibility
+                Check</button>
+              <button type="button" class="btn btn-outline btn-xs"
+                data-exam-prompt="Create a practical 4-week study plan and top scoring strategy for this exam.">4-Week
+                Study Plan</button>
+              <button type="button" class="btn btn-primary btn-xs"
+                data-exam-prompt="Summarize the syllabus, exam pattern, and common mistakes to avoid.">Syllabus &amp;
+                Tips</button>
+            </div>
+          </div>
+          <div class="modal-ai-output" id="modalAiOutput" hidden></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="accuracy-pill" id="modalAccuracy"></span>
+        <a id="modalOfficialLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Visit Official Portal &nearr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Ollama AI Advisor Drawer -->
+  <aside class="ai-drawer" id="aiDrawer" hidden aria-hidden="true">
+    <div class="ai-drawer-header">
+      <div>
+        <h3>Ollama AI Exam Advisor</h3>
+        <span class="muted-small" id="drawerModelLabel">Model: checking...</span>
+      </div>
+      <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="Close AI advisor">&times;</button>
+    </div>
+
+    <div class="ai-drawer-messages" id="aiMessages">
+      <div class="chat-msg assistant">
+        <strong>BharatExam AI</strong>
+        <p>
+          Ask me anything about Indian government exams! For example:
+        </p>
+        <ul>
+          <li>"Which government exams are open for application right now?"</li>
+          <li>"I am a 22-year-old B.Tech graduate. Which central govt exams fit me?"</li>
+          <li>"Compare SSC CGL and IBPS PO career path and dates."</li>
+          <li>"Explain the syllabus and selection stages for UPSC CDS."</li>
+        </ul>
+      </div>
+    </div>
+
+    <form class="ai-drawer-form" id="aiChatForm">
+      <textarea id="aiChatInput" rows="2"
+        placeholder="Ask Ollama about any Indian govt exam, eligibility, dates, or preparation..." required></textarea>
+      <div class="ai-drawer-form-bar">
+        <span class="muted-small">Runs locally via Ollama</span>
+        <button type="submit" class="btn btn-primary btn-sm" id="aiSendBtn">Send</button>
+      </div>
+    </form>
+  </aside>
+
+  <script src="./exams-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>
